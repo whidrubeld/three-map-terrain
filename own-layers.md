@@ -169,6 +169,8 @@ new Buildings({
 
 Subclass `FeatureLayer` for a reusable layer: override `draw(ctx, features)` (and `select()` to decide which tile draws a feature crossing tiles, `partColor()` / `createMaterial()` for its look — colors in the materials, so that a new look only changes them — `sourceLoaded()` / `prepare()` for what spans tiles — `Roads` joins its bridges there — and `canDraw(tile)` to wait for other layers, as `Vegetation` waits for `avoid`). `FeatureLayer` is new in 3.0: its API may still grow.
 
+A part’s materials may fade with the distance from the camera: the option `fade: (part) => { from, to, opacity } | undefined`, in meters — the material’s own opacity up to `from`, `opacity` from `to` on, fading smoothly between. The fade follows the camera every frame, measured to the nearest point of the object drawn, and is applied to the look’s materials — faces, lines, and the wireframe outlines of copies — never to materials you pass. E.g. the edges of buildings dim into the distance, or the outlines of trees in wireframe.
+
 ## `MapLayer`
 
 Underneath is `MapLayer`, the interface the map talks to; implement it for anything that is not tile features — every method is optional:

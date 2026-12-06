@@ -281,6 +281,10 @@ lights, wireframe, fillOpacity, fog }` on the map; a layer's `material`
   meters. Materials you pass are never disposed by the layer. A material
   lying on the terrain needs `polygonOffset: true, polygonOffsetFactor: -1,
 polygonOffsetUnits: -4`.
+- A layer's `fade(part)`: `{ from, to, opacity }` in meters fades the look's
+  materials (faces, lines, the wireframe outlines of copies) with the
+  distance from the camera, per object every frame — never materials you
+  pass.
 - At runtime: `map.setSource(…)`, `map.setMaterial({ … })`,
   `layer.setMaterial(…)` — geometry is kept.
 
