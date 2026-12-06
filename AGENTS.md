@@ -337,6 +337,14 @@ depends on the published package. After a release, bump it there.
     `visible` (outlines follow). A tile drawn again takes the last distance
     at once. Hidden objects are drawn, exported, never picked; objects of
     `ctx.add()` are left alone.
+  - `fade` (per part, meters): the look's materials — faces, lines, the
+    wireframe outlines of copies — get `transparent: true` and an
+    `onBeforeRender` that sets their opacity every frame, from the
+    material's own to the fade's `opacity` between `from` and `to` meters
+    (smoothstep), measured to the nearest point of the object's box (made
+    once, per object); the same `BeforeRender` caches the camera and the
+    scales. Materials the user passes are never faded. No shaders: works on
+    WebGPU.
 - **Draping** (`drape.ts`, `TileContext.drapeConvex`): a convex polygon in
   grid coordinates (`col`, `row`: cells 1 × 1, rows south) is cut into
   bands, cells and the two triangles of each cell (diagonal
