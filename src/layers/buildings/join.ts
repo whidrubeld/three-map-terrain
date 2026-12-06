@@ -14,7 +14,7 @@
 
 import type { BuildingFeature } from './features'
 import { type Position, ringArea } from '../features'
-import { Utils } from '../../geo/Utils.class'
+import { Utils } from '../../geo/utils'
 
 /** Points this close to a border, in tile widths, lie on it. */
 const ON_BORDER = 1e-6

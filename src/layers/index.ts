@@ -1,6 +1,6 @@
 // The layer frame, and the layers built on it.
-export * from './FeatureLayer.class'
-export * from './TileContext.class'
+export * from './feature-layer'
+export * from './tile-context'
 export { type FlatRing } from './extrude'
 export {
   FEATURE_ATTRIBUTE,

@@ -1,1 +1,1 @@
-export * from './Utils.class'
+export * from './utils'

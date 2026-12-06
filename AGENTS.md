@@ -20,9 +20,9 @@ only one layer needs stays in that layer.
 src/                      library (the only published code, plus dist/)
   index.ts                public API = the folders' index.ts barrels
   terrain/                the terrain grid
-    Map.class.ts          Map: grid, loading, seams, positions, layers (MapLayer),
+    map.ts          Map: grid, loading, seams, positions, layers (MapLayer),
                           setSource/setMaterial, whenReady, export
-    Tile.class.ts         Tile: elevation → PlaneGeometry, imagery and material, seams
+    tile.ts         Tile: elevation → PlaneGeometry, imagery and material, seams
     grid.ts               (internal) the tile's grid: normals of a region,
                           bounds, raycast over the cells a ray crosses
     material.ts           MaterialOptions (the look), TerrainMaterialOptions
@@ -31,8 +31,8 @@ src/                      library (the only published code, plus dist/)
                           CanvasTexture
   sources/                where data comes from
     tile-source.ts        TileRequest, URL templates, fallback to ancestors
-    Source.class.ts       imagery: presets / url / load / none
-    ElevationSource.class.ts  elevation: presets / url + encoding / load
+    source.ts       imagery: presets / url / load / none
+    elevation-source.ts  elevation: presets / url + encoding / load
     vector-tiles.ts       VectorTiles: MVT provider (presets, url, tilejson),
                           one shared load per tile, lazily decoded layers
     overpass.ts           Overpass: queued queries per endpoint
@@ -40,12 +40,12 @@ src/                      library (the only published code, plus dist/)
                           provider + FeatureSchema; props of layer sources
     source-tiles.ts       (internal) source tiles shared by terrain tiles, refcounts
   layers/                 the layer frame and the layers on it
-    FeatureLayer.class.ts FeatureLayer: tiles, sources, redraws (tileChanged,
+    feature-layer.ts FeatureLayer: tiles, sources, redraws (tileChanged,
                           invalidate), materials per part (restyled in place),
                           pick (occlusion), highlight (overlays), pending
     scheduler.ts          (internal) draws every layer's tiles in slices
                           between frames, nearest to map.focus first
-    TileContext.class.ts  TileContext: a tile's features, ground, primitives
+    tile-context.ts  TileContext: a tile's features, ground, primitives
                           (drapePolygon/Line/Path, extrude, face, segment, add)
     drape.ts              cutting shapes along the terrain's triangles, TileSurface
     extrude.ts            walls/roofs/floors/edges with UVs in meters
@@ -70,7 +70,7 @@ src/                      library (the only published code, plus dist/)
     fetch.ts              (internal) fetch with retries, HttpError
     image.ts              (internal) createImageBitmap + canvas helpers
     mvt.ts                vector tile (MVT) decoder (public), gunzip
-  geo/Utils.class.ts      Web Mercator tile math
+  geo/utils.ts      Web Mercator tile math
   export/model.ts         exportModel: three.js exporters, loaded on demand
 test/                     Vitest unit tests (Node, no WebGL), mirroring src/;
                           test/support: fakes, terrarium + MVT encoders
@@ -337,6 +337,14 @@ depends on the published package. After a release, bump it there.
     `visible` (outlines follow). A tile drawn again takes the last distance
     at once. Hidden objects are drawn, exported, never picked; objects of
     `ctx.add()` are left alone.
+  - `fade` (per part, meters): the look's materials — faces, lines, the
+    wireframe outlines of copies — get `transparent: true` and an
+    `onBeforeRender` that sets their opacity every frame, from the
+    material's own to the fade's `opacity` between `from` and `to` meters
+    (smoothstep), measured to the nearest point of the object's box (made
+    once, per object); the same `BeforeRender` caches the camera and the
+    scales. Materials the user passes are never faded. No shaders: works on
+    WebGPU.
 - **Draping** (`drape.ts`, `TileContext.drapeConvex`): a convex polygon in
   grid coordinates (`col`, `row`: cells 1 × 1, rows south) is cut into
   bands, cells and the two triangles of each cell (diagonal
@@ -571,6 +579,7 @@ the README is its storefront (features, install, quick start, links).
   `FeatureLayer` is beta: its protected API may still grow.
 - Prettier: no semicolons, single quotes, no trailing commas. Don't hand-format;
   run `pnpm format`.
+- File names: `kebab-case.ts` everywhere.
 - Every behaviour change needs a unit test; rendering changes need the e2e
   test (and a visual check, see `.agents/skills/verify-rendering`). A change of
   the public API or of what users see updates its docs page (and a demo

@@ -2,10 +2,7 @@ import { Color, type ColorRepresentation, type Material } from 'three'
 
 import type { BuildingFeature } from './features'
 import { isColor, ringAnchor } from './features'
-import {
-  BuildingSource,
-  type BuildingSourceProps
-} from './BuildingSource.class'
+import { BuildingSource, type BuildingSourceProps } from './building-source'
 import {
   type BuildingPiece,
   cutPieces,
@@ -21,11 +18,11 @@ import {
   type LayerDistance,
   type LayerMaterial,
   type Look
-} from '../FeatureLayer.class'
-import type { Rect, TileContext } from '../TileContext.class'
-import { Utils } from '../../geo/Utils.class'
+} from '../feature-layer'
+import type { Rect, TileContext } from '../tile-context'
+import { Utils } from '../../geo/utils'
 import type { SourceTileKey } from '../../sources/source-tiles'
-import type { Tile } from '../../terrain/Tile.class'
+import type { Tile } from '../../terrain/tile'
 
 export interface BuildingsOptions {
   /** Where the footprints come from: a `BuildingSource`, or the props to create one. */

@@ -8,10 +8,10 @@ import {
 } from 'three'
 
 import { clipRect, isRing, type Position } from './features'
-import { Utils } from '../geo/Utils.class'
+import { Utils } from '../geo/utils'
 import type { SourceTileKey } from '../sources/source-tiles'
-import type { Map } from '../terrain/Map.class'
-import type { Tile } from '../terrain/Tile.class'
+import type { Map } from '../terrain/map'
+import type { Tile } from '../terrain/tile'
 import {
   cutPolygon,
   gridCrossings,

@@ -9,12 +9,12 @@ import {
 import {
   ElevationSource,
   type ElevationSourceProps
-} from '../sources/ElevationSource.class'
+} from '../sources/elevation-source'
 import { isAbortError } from '../io/fetch'
 import { defaultMaterialOptions, type TerrainMaterialOptions } from './material'
-import { Source, type SourceProps } from '../sources/Source.class'
-import { Tile } from './Tile.class'
-import { Utils } from '../geo/Utils.class'
+import { Source, type SourceProps } from '../sources/source'
+import { Tile } from './tile'
+import { Utils } from '../geo/utils'
 
 /** A geolocation in degrees, with the altitude in meters. */
 export interface GeoLocation {

@@ -13,7 +13,7 @@ import { isBush, type VegetationFeature } from './features'
 import {
   VegetationSource,
   type VegetationSourceProps
-} from './VegetationSource.class'
+} from './vegetation-source'
 import type { Position, Ring } from '../features'
 import {
   type DrawFeatures,
@@ -22,11 +22,11 @@ import {
   type GroundCover,
   type LayerDistance,
   type LayerMaterial
-} from '../FeatureLayer.class'
-import type { Rect, TileContext } from '../TileContext.class'
-import { Utils } from '../../geo/Utils.class'
-import type { Map } from '../../terrain/Map.class'
-import type { Tile } from '../../terrain/Tile.class'
+} from '../feature-layer'
+import type { Rect, TileContext } from '../tile-context'
+import { Utils } from '../../geo/utils'
+import type { Map } from '../../terrain/map'
+import type { Tile } from '../../terrain/tile'
 
 export interface VegetationOptions {
   /** Where the plants come from: a `VegetationSource`, or the props to create one. */

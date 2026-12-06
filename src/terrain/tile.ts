@@ -10,17 +10,17 @@ import {
   type Texture
 } from 'three'
 
-import { Utils } from '../geo/Utils.class'
+import { Utils } from '../geo/utils'
 import { isAbortError } from '../io/fetch'
 import type {
   ElevationDecoder,
   ElevationPixels
-} from '../sources/ElevationSource.class'
-import { decodeTerrarium } from '../sources/ElevationSource.class'
-import type { TileImageSource } from '../sources/Source.class'
+} from '../sources/elevation-source'
+import { decodeTerrarium } from '../sources/elevation-source'
+import type { TileImageSource } from '../sources/source'
 import { loadWithFallback, type TileRegion } from '../sources/tile-source'
 import { gridBounds, gridNormals, raycastGrid } from './grid'
-import type { Map } from './Map.class'
+import type { Map } from './map'
 import { createTerrainMaterial, type QuadTextureCanvas } from './material'
 import { loadTextureGrid } from './texture'
 

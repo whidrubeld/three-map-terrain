@@ -1,5 +1,5 @@
-export * from './ElevationSource.class'
-export * from './Source.class'
+export * from './elevation-source'
+export * from './source'
 export * from './feature-source'
 export * from './overpass'
 export * from './vector-tiles'

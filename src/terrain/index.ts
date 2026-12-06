@@ -1,3 +1,3 @@
-export * from './Map.class'
+export * from './map'
 export * from './material'
-export * from './Tile.class'
+export * from './tile'
