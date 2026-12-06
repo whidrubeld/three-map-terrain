@@ -1,6 +1,6 @@
 // Features of a layer from a provider read through a schema.
 
-import { Utils } from '../geo/Utils.class'
+import { Utils } from '../geo/utils'
 import { OVERPASS_ENDPOINT, Overpass } from './overpass'
 import type { TileRequest, TileUrl, Subdomains } from './tile-source'
 import {

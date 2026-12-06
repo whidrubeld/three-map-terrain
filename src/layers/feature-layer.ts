@@ -25,12 +25,12 @@ import {
 import { isAbortError } from '../io/fetch'
 import type { FeatureSource } from '../sources/feature-source'
 import { type SourceTileKey, SourceTiles } from '../sources/source-tiles'
-import type { GeoLocation, Map, MapLayer } from '../terrain/Map.class'
+import type { GeoLocation, Map, MapLayer } from '../terrain/map'
 import type { MaterialOptions } from '../terrain/material'
-import type { Tile } from '../terrain/Tile.class'
+import type { Tile } from '../terrain/tile'
 import { Footprint } from './footprint'
 import { FEATURE_ATTRIBUTE } from './geometry'
-import { Utils } from '../geo/Utils.class'
+import { Utils } from '../geo/utils'
 import {
   addDrawer,
   type Drawer,
@@ -39,11 +39,7 @@ import {
   removeDrawer,
   sliced
 } from './scheduler'
-import {
-  type Rect,
-  type SourceFeatures,
-  TileContext
-} from './TileContext.class'
+import { type Rect, type SourceFeatures, TileContext } from './tile-context'
 
 /**
  * How a layer's parts are drawn: the look (the map's material options —

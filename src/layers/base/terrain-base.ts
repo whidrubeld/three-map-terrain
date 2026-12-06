@@ -12,10 +12,10 @@ import {
   Vector3
 } from 'three'
 
-import { Utils } from '../../geo/Utils.class'
-import type { Map, MapLayer } from '../../terrain/Map.class'
+import { Utils } from '../../geo/utils'
+import type { Map, MapLayer } from '../../terrain/map'
 import type { MaterialOptions } from '../../terrain/material'
-import type { Tile } from '../../terrain/Tile.class'
+import type { Tile } from '../../terrain/tile'
 
 export interface TerrainBaseOptions {
   /** Meters the base reaches below the lowest point of the terrain. */

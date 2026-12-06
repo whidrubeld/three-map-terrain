@@ -1,1 +1,1 @@
-export * from './TerrainBase.class'
+export * from './terrain-base'

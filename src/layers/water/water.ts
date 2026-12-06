@@ -1,7 +1,7 @@
 import { Color, type ColorRepresentation, type Material } from 'three'
 
 import { WATERWAY_WIDTHS, type WaterFeature } from './features'
-import { WaterSource, type WaterSourceProps } from './WaterSource.class'
+import { WaterSource, type WaterSourceProps } from './water-source'
 import type { FlatRing } from '../extrude'
 import type { Position, Ring } from '../features'
 import {
@@ -11,8 +11,8 @@ import {
   type LayerDistance,
   type LayerMaterial,
   type Look
-} from '../FeatureLayer.class'
-import type { TileContext } from '../TileContext.class'
+} from '../feature-layer'
+import type { TileContext } from '../tile-context'
 
 export interface WaterOptions {
   /** Where the water comes from: a `WaterSource`, or the props to create one. */

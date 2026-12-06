@@ -19,7 +19,7 @@ import {
   type RoadFeature,
   type RoadKind
 } from './features'
-import { RoadSource, type RoadSourceProps } from './RoadSource.class'
+import { RoadSource, type RoadSourceProps } from './road-source'
 import { clipToRect } from '../drape'
 import {
   type DrawFeatures,
@@ -28,11 +28,11 @@ import {
   type LayerDistance,
   type LayerMaterial,
   type Look
-} from '../FeatureLayer.class'
-import type { Rect, TileContext, UvMapping } from '../TileContext.class'
-import { Utils } from '../../geo/Utils.class'
+} from '../feature-layer'
+import type { Rect, TileContext, UvMapping } from '../tile-context'
+import { Utils } from '../../geo/utils'
 import type { SourceTileKey } from '../../sources/source-tiles'
-import type { Tile } from '../../terrain/Tile.class'
+import type { Tile } from '../../terrain/tile'
 
 export interface RoadsOptions {
   /** Where the roads come from: a `RoadSource`, or the props to create one. */

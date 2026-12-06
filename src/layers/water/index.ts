@@ -1,4 +1,4 @@
-export * from './Water.class'
-export * from './WaterSource.class'
+export * from './water'
+export * from './water-source'
 export * from './features'
 export * from './osm'

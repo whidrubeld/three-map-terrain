@@ -8,7 +8,7 @@
 
 import type { BufferAttribute, InterleavedBufferAttribute } from 'three'
 
-import type { Tile } from '../terrain/Tile.class'
+import type { Tile } from '../terrain/tile'
 
 /** `[minCol, minRow, maxCol, maxRow]` */
 export type GridRect = readonly [number, number, number, number]

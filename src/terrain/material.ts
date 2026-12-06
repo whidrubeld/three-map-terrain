@@ -8,10 +8,10 @@ import {
 } from 'three'
 
 import type { Canvas2D } from '../io/image'
-import type { TileImageSource } from '../sources/Source.class'
+import type { TileImageSource } from '../sources/source'
 import type { TileRegion } from '../sources/tile-source'
 import { loadTextureGrid } from './texture'
-import type { Tile } from './Tile.class'
+import type { Tile } from './tile'
 
 /**
  * The look of a surface — the terrain's (the map's `material`) and, by

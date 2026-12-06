@@ -1,5 +1,5 @@
-export * from './BuildingSource.class'
-export * from './Buildings.class'
+export * from './building-source'
+export * from './buildings'
 export {
   type BuildingAttributes,
   type BuildingFeature,

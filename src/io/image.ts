@@ -1,7 +1,7 @@
 // Browser-native image helpers (replace get-pixels + Node polyfills).
 
 import { fetchResponse, readBody, retry, TransientError } from './fetch'
-import type { TileImageSource } from '../sources/Source.class'
+import type { TileImageSource } from '../sources/source'
 
 export type Canvas2D =
   CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
