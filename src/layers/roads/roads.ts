@@ -26,6 +26,7 @@ import {
   type FeatureHit,
   FeatureLayer,
   type LayerDistance,
+  type LayerFade,
   type LayerMaterial,
   type Look
 } from '../feature-layer'
@@ -70,6 +71,12 @@ export interface RoadsOptions {
    * `FeatureLayer.maxDistance`.
    */
   maxDistance?: LayerDistance
+  /**
+   * Fades the roads' materials with the distance from the camera, in
+   * meters — or per part: `(part) => ({ from, to, opacity })`. See
+   * `FeatureLayer.fade`.
+   */
+  fade?: LayerFade
   /** Terrain tiles below this zoom get no roads. */
   minZoom: number
 }
@@ -184,6 +191,7 @@ export class Roads extends FeatureLayer<RoadFeature> {
       highlightColor: options.highlightColor,
       minZoom: options.minZoom,
       maxDistance: options.maxDistance,
+      fade: options.fade,
       name: 'roads'
     })
     this.options = options
