@@ -9,6 +9,7 @@ import {
   type FeatureHit,
   FeatureLayer,
   type LayerDistance,
+  type LayerFade,
   type LayerMaterial,
   type Look
 } from '../feature-layer'
@@ -40,6 +41,12 @@ export interface WaterOptions {
    * See `FeatureLayer.maxDistance`.
    */
   maxDistance?: LayerDistance
+  /**
+   * Fades the water's materials with the distance from the camera, in
+   * meters — or per part: `(part) => ({ from, to, opacity })`. See
+   * `FeatureLayer.fade`.
+   */
+  fade?: LayerFade
   /** Terrain tiles below this zoom get no water. */
   minZoom: number
 }
@@ -90,6 +97,7 @@ export class Water extends FeatureLayer<WaterFeature> {
       highlightColor: options.highlightColor,
       minZoom: options.minZoom,
       maxDistance: options.maxDistance,
+      fade: options.fade,
       name: 'water'
     })
     this.options = options

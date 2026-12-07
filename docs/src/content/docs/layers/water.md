@@ -23,5 +23,6 @@ const water = map.addLayer(new Water({ source: { api: 'openfreemap' } }))
 | `highlightColor` | `#ffb020` | The color of `highlight()`                                                                                                                |
 | `minZoom`        | `10`      | Terrain tiles below this zoom get no water                                                                                                |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile's water is hidden, or `(part) => meters \| undefined`                                          |
+| `fade`           | —         | Meters from the camera over which the water's materials fade, `(part) => { from, to, opacity } \| undefined`                              |
 
 A `WaterFeature` is `{ id?, geometry, kind?, width?, properties }` with a GeoJSON `Polygon` / `MultiPolygon` (areas, holes are islands) or `LineString` / `MultiLineString` (waterways). Parts: `water`, `lines`. `width(feature)` gives a waterway's meters across. The members every layer has are in the [reference](/three-map-terrain/api/layers/).
