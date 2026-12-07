@@ -362,7 +362,7 @@ map.focus = camera.position // or controls.target: followed as it moves
 | [`TerrainBase`](/three-map-terrain/layers/base/)      | Side walls and a bottom: the terrain as a solid block                           |
 | [`FeatureLayer`](/three-map-terrain/own-layers/)      | Your own: any source, your geometry, kept in step with the terrain              |
 
-Each takes a `source` — a preset, vector tiles of yours, Overpass or a `load` of your own ([Sources](/three-map-terrain/sources/#buildings-roads-water-vegetation--a-provider-read-through-a-schema)) — a `material` ([Materials](/three-map-terrain/materials/)), a `build` to replace or extend its geometry ([Your own layers](/three-map-terrain/own-layers/)), and `maxDistance` to hide it far from the camera ([Performance](/three-map-terrain/performance/)). Their shared members are in the [reference](/three-map-terrain/api/layers/).
+Each takes a `source` — a preset, vector tiles of yours, Overpass or a `load` of your own ([Sources](/three-map-terrain/sources/#buildings-roads-water-vegetation--a-provider-read-through-a-schema)) — a `material` ([Materials](/three-map-terrain/materials/)), a `build` to replace or extend its geometry ([Your own layers](/three-map-terrain/own-layers/)), `maxDistance` to hide it far from the camera ([Performance](/three-map-terrain/performance/)), and `fade` to fade its materials with the distance instead. Their shared members are in the [reference](/three-map-terrain/api/layers/).
 
 # Buildings
 
@@ -396,6 +396,7 @@ const buildings = map.addLayer(
 | `defaultHeight`  | `6`       | Meters, for buildings without a height, or with one above 1000 m (a data error)                                                                           |
 | `minZoom`        | `13`      | Terrain tiles below this zoom get no buildings                                                                                                            |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile’s buildings are hidden, or `(part) => meters \| undefined`; see [Performance](/three-map-terrain/performance/) |
+| `fade`           | —         | Meters from the camera over which the buildings’ materials fade, `(part) => { from, to, opacity } \| undefined` — e.g. their `edges` into the distance    |
 
 A `BuildingFeature` is `{ id?, geometry, height?, minHeight?, color?, properties }` with a GeoJSON `Polygon` or `MultiPolygon` in `[lon, lat]`. Parts: `walls`, `roofs`, `floors`, `edges`. The members every layer has are in the [reference](/three-map-terrain/api/layers/).
 
@@ -428,6 +429,7 @@ const roads = map.addLayer(new Roads({ source: { api: 'openfreemap' } }))
 | `highlightColor` | `#ffb020` | The color of `highlight()`                                                                                                                     |
 | `minZoom`        | `12`      | Terrain tiles below this zoom get no roads                                                                                                     |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile’s roads are hidden, or `(part) => meters \| undefined`                                              |
+| `fade`           | —         | Meters from the camera over which the roads’ materials fade, `(part) => { from, to, opacity } \| undefined`                                    |
 
 A `RoadFeature` is `{ id?, geometry, kind, width?, link?, bridge?, tunnel?, layer?, properties }` with a GeoJSON `LineString` or `MultiLineString` in `[lon, lat]`. Parts: `surface`, `rails`, `deck`, `structure`, `lines`. `width(feature)` gives a road’s meters across. The members every layer has are in the [reference](/three-map-terrain/api/layers/).
 
@@ -455,6 +457,7 @@ const water = map.addLayer(new Water({ source: { api: 'openfreemap' } }))
 | `highlightColor` | `#ffb020` | The color of `highlight()`                                                                                                                |
 | `minZoom`        | `10`      | Terrain tiles below this zoom get no water                                                                                                |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile’s water is hidden, or `(part) => meters \| undefined`                                          |
+| `fade`           | —         | Meters from the camera over which the water’s materials fade, `(part) => { from, to, opacity } \| undefined`                              |
 
 A `WaterFeature` is `{ id?, geometry, kind?, width?, properties }` with a GeoJSON `Polygon` / `MultiPolygon` (areas, holes are islands) or `LineString` / `MultiLineString` (waterways). Parts: `water`, `lines`. `width(feature)` gives a waterway’s meters across. The members every layer has are in the [reference](/three-map-terrain/api/layers/).
 
@@ -530,6 +533,7 @@ A spot is `{ x, y, z, random }`: where, in the tile’s coordinates, on the rend
 | `highlightColor` | `#ffb020` | The color of `highlight()`                                                                                                                           |
 | `minZoom`        | `14`      | Terrain tiles below this zoom get no plants                                                                                                          |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile’s plants are hidden, e.g. `(part) => (part === 'trunks' ? 800 : 2500)`                                    |
+| `fade`           | —         | Meters from the camera over which the plants’ materials fade, `(part) => { from, to, opacity } \| undefined` — e.g. their outlines in wireframe      |
 
 A `VegetationFeature` is `{ id?, geometry, height?, kind?, properties }` with a GeoJSON `Point` / `MultiPoint` (single plants) or `Polygon` / `MultiPolygon` (woods, scrub); bushes grow where `isBush(feature)` — its `kind` one of `BUSH_KINDS` — trees elsewhere. Parts: `crowns`, `trunks`, `bushes` (instanced), and yours. `plantShapes()` gives the shared `trunk` and `crown` geometries (a bush is a crown) — never dispose them. The members every layer has are in the [reference](/three-map-terrain/api/layers/).
 

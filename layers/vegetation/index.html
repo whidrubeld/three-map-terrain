@@ -348,6 +348,11 @@
 <td data-label="Default">—</td>
 <td data-label="Description">Meters from the camera beyond which a tile’s plants are hidden, e.g. <code dir="auto">(part) =&gt; (part === 'trunks' ? 800 : 2500)</code></td>
 </tr>
+<tr>
+<td data-label="Option"><code dir="auto">fade</code></td>
+<td data-label="Default">—</td>
+<td data-label="Description">Meters from the camera over which the plants’ materials fade, <code dir="auto">(part) =&gt; { from, to, opacity } | undefined</code> — e.g. their outlines in wireframe</td>
+</tr>
 </tbody>
 </table>
 <p>A <code dir="auto">VegetationFeature</code> is <code dir="auto">{ id?, geometry, height?, kind?, properties }</code> with a GeoJSON <code dir="auto">Point</code> / <code dir="auto">MultiPoint</code> (single plants) or <code dir="auto">Polygon</code> / <code dir="auto">MultiPolygon</code> (woods, scrub); bushes grow where <code dir="auto">isBush(feature)</code> — its <code dir="auto">kind</code> one of <code dir="auto">BUSH_KINDS</code> — trees elsewhere. Parts: <code dir="auto">crowns</code>, <code dir="auto">trunks</code>, <code dir="auto">bushes</code> (instanced), and yours. <code dir="auto">plantShapes()</code> gives the shared <code dir="auto">trunk</code> and <code dir="auto">crown</code> geometries (a bush is a crown) — never dispose them. The members every layer has are in the <a href="/three-map-terrain/api/layers/">reference</a>.</p>

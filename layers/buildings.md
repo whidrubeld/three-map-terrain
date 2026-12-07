@@ -30,5 +30,6 @@ const buildings = map.addLayer(
 | `defaultHeight`  | `6`       | Meters, for buildings without a height, or with one above 1000 m (a data error)                                                                           |
 | `minZoom`        | `13`      | Terrain tiles below this zoom get no buildings                                                                                                            |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile’s buildings are hidden, or `(part) => meters \| undefined`; see [Performance](/three-map-terrain/performance/) |
+| `fade`           | —         | Meters from the camera over which the buildings’ materials fade, `(part) => { from, to, opacity } \| undefined` — e.g. their `edges` into the distance    |
 
 A `BuildingFeature` is `{ id?, geometry, height?, minHeight?, color?, properties }` with a GeoJSON `Polygon` or `MultiPolygon` in `[lon, lat]`. Parts: `walls`, `roofs`, `floors`, `edges`. The members every layer has are in the [reference](/three-map-terrain/api/layers/).
