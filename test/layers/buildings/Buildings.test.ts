@@ -4,7 +4,6 @@ import {
   Color,
   LineBasicMaterial,
   LineSegments,
-  type Material,
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshStandardMaterial,
@@ -1049,17 +1048,5 @@ describe('Buildings', () => {
   it('credits its source', () => {
     const layer = new Buildings({ source: { api: 'openfreemap' } })
     expect(layer.attribution).toContain('OpenStreetMap')
-  })
-
-  it('takes a fade with the distance from the camera', async () => {
-    const { layer } = await setup([box(0.5, 0.5, 0.4)], {
-      fade: () => ({ from: 500, to: 1000, opacity: 0.2 })
-    })
-
-    const walls = layer.group.children.find((object) =>
-      object.name.startsWith('buildings walls ')
-    ) as Mesh | undefined
-    if (!walls) throw new Error('No walls')
-    expect((walls.material as Material).transparent).toBe(true)
   })
 })

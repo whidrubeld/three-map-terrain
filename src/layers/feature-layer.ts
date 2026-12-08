@@ -1,5 +1,4 @@
 import {
-  type Box3,
   type BufferAttribute,
   BufferGeometry,
   type Camera,
@@ -60,22 +59,24 @@ export type DrawFeatures<F> = (features?: readonly F[]) => void
  */
 export type LayerDistance = number | ((part: string) => number | undefined)
 
-/**
- * How a material fades with the distance from the camera: its own opacity
- * up to `from` meters, `opacity` from `to` meters on, fading between —
- * e.g. the edges of buildings into the distance.
- */
-export interface Fade {
-  /** Meters from the camera where the fade begins. */
-  from: number
-  /** Meters from the camera where the material reaches `opacity`. */
-  to: number
-  /** The opacity at `to` meters and beyond (0: gone). */
-  opacity: number
-}
+/** How a part is drawn: faces (meshes, copies) or lines. */
+export type PartKind = 'faces' | 'lines'
 
-/** A part's fade; `undefined` for parts shown at their own opacity. */
-export type LayerFade = (part: string) => Fade | undefined
+/**
+ * What a drawn tile has — its objects by part, the layer's materials and the
+ * features drawn. Objects added with `ctx.add()` are in `parts` with `undefined`.
+ */
+export interface TileDrawing<F> {
+  /** Every object of the tile, and the part the layer built it in. */
+  readonly parts: ReadonlyMap<
+    Object3D,
+    { part: string; kind: PartKind } | undefined
+  >
+  /** The layer's materials by `kind:part` — the look's and yours. */
+  readonly materials: ReadonlyMap<string, Material>
+  /** The features drawn, in order (`featureIndex` refers to them). */
+  readonly features: readonly F[]
+}
 
 export interface FeatureLayerOptions<F> {
   /** Where the features come from. */
@@ -100,14 +101,16 @@ export interface FeatureLayerOptions<F> {
    */
   maxDistance?: LayerDistance
   /**
-   * Fades a part's materials with the distance from the camera, in meters
-   * (`LayerFade`): the material's own opacity up to `from`, `opacity` at
-   * `to` and beyond, fading between. The fade follows the camera every
-   * frame, measured to the nearest point of the object drawn; it is
-   * applied to the look's materials (faces, lines, and the outlines of
-   * copies in wireframe), never to materials you pass.
+   * Customizes every material the layer makes, in place — shaders, uniforms,
+   * effects. Materials you pass are yours: not called for them. Called again
+   * when a new look makes the materials anew.
    */
-  fade?: LayerFade
+  onMaterial?: (material: Material, part: string, kind: PartKind) => void
+  /**
+   * Called after a tile is drawn (again), with its objects, materials and
+   * features — e.g. to give the objects a per-frame hook of your own.
+   */
+  onDrawn?: (tile: Tile, drawing: TileDrawing<F>) => void
   /** Name of the layer's group. */
   name?: string
 }
@@ -141,8 +144,6 @@ export interface GroundCover {
 
 /** The material options resolved against the map's: the layer's look. */
 export type Look = MaterialOptions
-
-type PartKind = 'faces' | 'lines'
 
 interface TileEntry<F> {
   tile: Tile
@@ -179,7 +180,6 @@ const OCCLUSION_TOLERANCE = 0.01
 const FOCUS = new Vector3()
 const MATRIX = new Matrix4()
 const CAMERA = new Vector3()
-const POSITION = new Vector3()
 
 /**
  * Runs before every render of the scene it is in, with the camera — as
@@ -218,14 +218,6 @@ const sameLook = (a: Look, b: Look) =>
   a.fog === b.fog &&
   (a.fillOpacity ?? 0) === (b.fillOpacity ?? 0) &&
   sameColor(a.color, b.color)
-
-/** 0 at `from` meters, 1 at `to` and beyond, smoothly between. */
-const fadeAmount = (fade: Fade, meters: number) => {
-  if (meters <= fade.from) return 0
-  if (meters >= fade.to) return 1
-  const x = (meters - fade.from) / (fade.to - fade.from)
-  return x * x * (3 - 2 * x)
-}
 
 const matches = (feature: unknown, target: unknown) =>
   feature === target ||
@@ -285,22 +277,10 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
   private readonly drawer: Drawer
   private readonly drawnListeners = new Set<(tile: Tile) => void>()
   private distance: LayerDistance | undefined
-  private fade: LayerFade | undefined
-  /** The camera and the scene's scales, in the terrain's coordinates, a frame. */
-  private frame:
-    | {
-        x: number
-        y: number
-        z: number
-        metersPerUnit: number
-        zScale: number
-        zoom: number
-      }
-    | undefined
-  /** The terrain's transform, for objects into its coordinates. */
-  private readonly terrainInverse = new Matrix4()
-  /** The boxes of faded objects, made when first drawn. */
-  private readonly fadeBoxes = new WeakMap<Object3D, Box3 | undefined>()
+  private readonly onMaterial:
+    ((material: Material, part: string, kind: PartKind) => void) | undefined
+  private readonly onDrawn:
+    ((tile: Tile, drawing: TileDrawing<F>) => void) | undefined
   private readonly beforeRender = new BeforeRender((camera) => {
     this.cull(camera)
   })
@@ -322,7 +302,8 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
     highlightColor = 0xffb020,
     minZoom = 0,
     maxDistance,
-    fade,
+    onMaterial,
+    onDrawn,
     name = 'features'
   }: FeatureLayerOptions<F>) {
     this.source = source
@@ -331,7 +312,8 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
     this.highlightColor = highlightColor
     this.minZoom = minZoom
     this.group.name = name
-    this.fade = fade
+    this.onMaterial = onMaterial
+    this.onDrawn = onDrawn
     this.maxDistance = maxDistance
     // names the layer in warnings: 'buildings' → 'Buildings'
     this.sourceTiles = new SourceTiles(
@@ -371,10 +353,10 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
     this.syncBeforeRender()
   }
 
-  /** The per-frame distance hook runs while `maxDistance` or `fade` is set. */
+  /** The per-frame hook runs while `maxDistance` is set: it hides far tiles. */
   private syncBeforeRender() {
     const { group, beforeRender } = this
-    if (this.distance === undefined && this.fade === undefined) {
+    if (this.distance === undefined) {
       beforeRender.removeFromParent()
       for (const entry of this.tiles.values()) this.showNear(entry)
     } else if (beforeRender.parent !== group) {
@@ -778,7 +760,7 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
         fog: look.fog,
         visible: look.wireframe
       })
-      this.fadeMaterial(part, material)
+      this.onMaterial?.(material, part, kind)
       return material
     }
     const opacity = look.wireframe ? Math.min(1, look.fillOpacity ?? 0) : 1
@@ -793,7 +775,7 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
     const material = look.lights
       ? new MeshLambertMaterial(parameters)
       : new MeshBasicMaterial(parameters)
-    this.fadeMaterial(part, material)
+    this.onMaterial?.(material, part, kind)
     return material
   }
 
@@ -1016,7 +998,33 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
     this.showNear(entry)
     this.outline(entry)
     this.paint(entry)
+    this.notifyDrawn(entry)
     this.drawn(entry.tile)
+  }
+
+  /** Gives `onDrawn` the tile's objects, materials and features. */
+  private notifyDrawn(entry: TileEntry<F>) {
+    const onDrawn = this.onDrawn
+    if (!onDrawn) return
+    const parts = new globalThis.Map<
+      Object3D,
+      { part: string; kind: PartKind } | undefined
+    >()
+    for (const object of entry.objects) {
+      parts.set(object, entry.parts.get(object))
+    }
+    for (const [mesh, outline] of entry.outlines) {
+      parts.set(outline, entry.parts.get(mesh))
+    }
+    const materials = new globalThis.Map<string, Material>()
+    for (const [key, { material }] of this.materials) {
+      materials.set(key, material)
+    }
+    try {
+      onDrawn(entry.tile, { parts, materials, features: entry.features })
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   /**
@@ -1048,7 +1056,7 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
         wireframe: true,
         fog: look.fog
       })
-      this.fadeMaterial(part, material)
+      this.onMaterial?.(material, part, 'lines')
       cached = { material, own: true }
       this.materials.set(key, cached)
     }
@@ -1063,8 +1071,8 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
     }
     for (const mesh of entry.instanced.keys()) {
       const part = entry.parts.get(mesh)?.part
-      const material =
-        part === undefined ? undefined : this.outlineMaterial(part)
+      if (part === undefined) continue
+      const material = this.outlineMaterial(part)
       if (!material) continue
       const outline = new InstancedMesh(mesh.geometry, material, 0)
       // the copies' own matrices and colors: freed with them
@@ -1084,102 +1092,17 @@ export class FeatureLayer<F> implements MapLayer, GroundCover {
     }
   }
 
-  /**
-   * Fades a material's opacity with the distance from the camera, if `fade`
-   * gives its part one: every frame the opacity goes from the material's
-   * own to the fade's, between `from` and `to` meters (smoothly), measured
-   * to the nearest point of the object drawn.
-   */
-  private fadeMaterial(part: string, material: Material) {
-    const fade = this.fade?.(part)
-    if (!fade || !this.map) return
-    material.transparent = true
-    const opacity = material.opacity
-    material.onBeforeRender = (
-      _renderer,
-      _scene,
-      _camera,
-      _geometry,
-      object
-    ) => {
-      const frame = this.frame
-      if (!frame) return
-      // the object in the terrain's coordinates, like the camera's
-      object.getWorldPosition(POSITION).applyMatrix4(this.terrainInverse)
-      const box = this.fadeBox(object)
-      let dx: number
-      let dy: number
-      let dz: number
-      if (box) {
-        const nx = Math.min(
-          Math.max(frame.x, POSITION.x + box.min.x),
-          POSITION.x + box.max.x
-        )
-        const ny = Math.min(
-          Math.max(frame.y, POSITION.y + box.min.y),
-          POSITION.y + box.max.y
-        )
-        const nz = Math.min(
-          Math.max(frame.z, POSITION.z + box.min.z),
-          POSITION.z + box.max.z
-        )
-        dx = Math.abs(frame.x - nx) * frame.metersPerUnit
-        dy = Math.abs(frame.y - ny) * frame.metersPerUnit
-        dz = frame.zScale > 0 ? Math.abs(frame.z - nz) / frame.zScale : 0
-      } else {
-        dx = Math.abs(frame.x - POSITION.x) * frame.metersPerUnit
-        dy = Math.abs(frame.y - POSITION.y) * frame.metersPerUnit
-        dz =
-          frame.zScale > 0 ? Math.abs(frame.z - POSITION.z) / frame.zScale : 0
-      }
-      const meters = Math.hypot(dx, dy, dz) / frame.zoom
-      material.opacity =
-        opacity + (fade.opacity - opacity) * fadeAmount(fade, meters)
-    }
-  }
-
-  /** The box of a faded object, in its own coordinates: made once. */
-  private fadeBox(object: Object3D): Box3 | undefined {
-    if (this.fadeBoxes.has(object)) return this.fadeBoxes.get(object)
-    let box: Box3 | undefined
-    const mesh = object as Partial<Mesh> &
-      Partial<LineSegments> &
-      Partial<InstancedMesh>
-    if (mesh.isInstancedMesh === true) {
-      ;(object as InstancedMesh).computeBoundingBox()
-      box = mesh.boundingBox ?? undefined
-    } else if (mesh.geometry) {
-      mesh.geometry.computeBoundingBox()
-      box = mesh.geometry.boundingBox ?? undefined
-    }
-    this.fadeBoxes.set(object, box)
-    return box
-  }
-
-  /** Hides the parts of the tiles farther from the camera than `maxDistance`,
-   * and caches the camera in the terrain's coordinates for the fades. */
+  /** Hides the parts of the tiles farther from the camera than `maxDistance`. */
   private cull(camera: Camera) {
     const { map } = this
-    if (!map) return
+    if (!map || this.distance === undefined) return
     const { tileSize, zScale, zoom } = map.options
     const metersPerUnit = Utils.tileWidth(map.geoLocation.lat, zoom) / tileSize
-    // the camera in the terrain's coordinates, where the tiles are — once a
-    // frame, for `maxDistance` and the fades
+    // the camera in the terrain's coordinates, where the tiles are
     const { x, y, z } = map.terrain.worldToLocal(
       CAMERA.setFromMatrixPosition(camera.matrixWorld)
     )
-    this.terrainInverse.copy(map.terrain.matrixWorld).invert()
-    const frame = {
-      x,
-      y,
-      z,
-      metersPerUnit,
-      zScale,
-      zoom: (camera as Partial<{ zoom: number }>).zoom ?? 1
-    }
-    this.frame = frame
-    if (this.distance === undefined) return
-    const scale = frame.zoom
+    const scale = (camera as Partial<{ zoom: number }>).zoom ?? 1
     const half = tileSize / 2
     for (const entry of this.tiles.values()) {
       const { position } = entry.tile.mesh

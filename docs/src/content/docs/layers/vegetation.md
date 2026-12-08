@@ -71,6 +71,5 @@ A spot is `{ x, y, z, random }`: where, in the tile's coordinates, on the render
 | `highlightColor` | `#ffb020` | The color of `highlight()`                                                                                                                           |
 | `minZoom`        | `14`      | Terrain tiles below this zoom get no plants                                                                                                          |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile's plants are hidden, e.g. `(part) => (part === 'trunks' ? 800 : 2500)`                                    |
-| `fade`           | —         | Meters from the camera over which the plants' materials fade, `(part) => { from, to, opacity } \| undefined` — e.g. their outlines in wireframe      |
 
 A `VegetationFeature` is `{ id?, geometry, height?, kind?, properties }` with a GeoJSON `Point` / `MultiPoint` (single plants) or `Polygon` / `MultiPolygon` (woods, scrub); bushes grow where `isBush(feature)` — its `kind` one of `BUSH_KINDS` — trees elsewhere. Parts: `crowns`, `trunks`, `bushes` (instanced), and yours. `plantShapes()` gives the shared `trunk` and `crown` geometries (a bush is a crown) — never dispose them. The members every layer has are in the [reference](/three-map-terrain/api/layers/).

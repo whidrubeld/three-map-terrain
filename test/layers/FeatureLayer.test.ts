@@ -1,10 +1,7 @@
 import {
   BufferGeometry,
   Color,
-  Float32BufferAttribute,
-  type InstancedMesh,
   LOD,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -23,6 +20,7 @@ import {
   Map,
   type Tile,
   type TileContext,
+  type TileDrawing,
   type TileRequest,
   Utils
 } from '../../src'
@@ -294,6 +292,65 @@ describe('FeatureLayer', () => {
     expect(objects(layer, 'plate')[0].material).toBeInstanceOf(
       MeshLambertMaterial
     )
+  })
+
+  it('gives onMaterial the materials it makes, to customize in place', async () => {
+    const seen: string[] = []
+    const { layer } = await setup([{ id: 'a', fx: 0.5, fy: 0.5 }], {
+      build(ctx, draw) {
+        drapeSquares(0.2)(ctx)
+        draw()
+        const [x, y] = ctx.toLocal(lonLat(0.5, 0.5))
+        const z = ctx.groundAt(x, y)
+        ctx.face(
+          'plate',
+          [x, y, z + 10, x + 10, y, z + 10, x + 10, y + 10, z + 10],
+          { color: new Color(0xffffff) }
+        )
+      },
+      onMaterial(material, part, kind) {
+        material.name = `${kind}:${part}`
+        seen.push(material.name)
+      }
+    })
+
+    expect(seen).toContain('faces:surface')
+    expect(seen).toContain('faces:plate')
+    expect(objects(layer, 'surface')[0].material.name).toBe('faces:surface')
+  })
+
+  it('never customizes the materials you pass', async () => {
+    const custom = new MeshStandardMaterial()
+    const seen: string[] = []
+    await setup([{ id: 'a', fx: 0.5, fy: 0.5 }], {
+      material: custom,
+      build: drapeSquares(0.2),
+      onMaterial: (material) => seen.push(material.name)
+    })
+
+    expect(seen).toEqual([])
+  })
+
+  it("calls onDrawn with a tile's objects, materials and features", async () => {
+    const key = Utils.getTileKey(ZOOM, center.x, center.y)
+    let drawn: { drawing: TileDrawing<Thing> } | undefined
+    const { layer } = await setup([{ id: 'a', fx: 0.5, fy: 0.5 }], {
+      build: drapeSquares(0.2),
+      onDrawn(tile, drawing) {
+        if (tile.key() === key) drawn = { drawing }
+      }
+    })
+    const surface = objects(layer, 'surface').find((mesh) =>
+      mesh.name.endsWith(` ${key}`)
+    )
+    if (!surface) throw new Error('No surface on the center tile')
+
+    expect(drawn?.drawing.parts.get(surface)).toEqual({
+      part: 'surface',
+      kind: 'faces'
+    })
+    expect(drawn?.drawing.materials.get('faces:surface')).toBe(surface.material)
+    expect(drawn?.drawing.features.map((thing) => thing.id)).toContain('a')
   })
 
   it('highlights over any material, without touching it', async () => {
@@ -781,189 +838,6 @@ describe('maxDistance', () => {
       names.filter((name) => name.startsWith('things surface'))
     ).toHaveLength(objects(layer, 'surface').length)
     expect(names).not.toContain('distance')
-  })
-})
-
-describe('fade', () => {
-  // a square in the west, center and east tiles
-  const things = [
-    { id: 'w', fx: -0.5, fy: 0.5 },
-    { id: 'c', fx: 0.5, fy: 0.5 },
-    { id: 'e', fx: 1.5, fy: 0.5 }
-  ]
-  const tileAt = (map: Map, dx: number) =>
-    map.tileCache[Utils.getTileKey(ZOOM, center.x + dx, center.y)]
-
-  /** The camera near a tile's center, `meters` north of it; hook run. */
-  const look = (
-    map: Map,
-    layer: FeatureLayer<Thing>,
-    dx: number,
-    meters = 0
-  ) => {
-    const { tileSize } = map.options
-    const { position } = tileAt(map, dx).mesh
-    const camera = new PerspectiveCamera()
-    camera.position.set(
-      position.x,
-      position.y + meters / (Utils.tileWidth(location.lat, ZOOM) / tileSize),
-      ground((center.x + dx) * SIZE + SIZE / 2, center.y * SIZE + SIZE / 2) *
-        zScale +
-        20 * zScale
-    )
-    camera.updateMatrixWorld()
-    map.terrain.updateMatrixWorld(true)
-    // as the renderer does it
-    const hook = layer.group.children.find(
-      (object): object is LOD => (object as Partial<LOD>).isLOD === true
-    )
-    hook?.update(camera)
-    return camera
-  }
-
-  /** The part's mesh on the tile `dx` from the center. */
-  const meshAt = (
-    map: Map,
-    layer: FeatureLayer<Thing>,
-    part: string,
-    dx: number
-  ) =>
-    objects(layer, part).find((mesh) =>
-      mesh.name.endsWith(` ${tileAt(map, dx).key()}`)
-    )
-
-  /** The part's opacity on a tile, rendered with the camera. */
-  const opacityAt = (
-    map: Map,
-    layer: FeatureLayer<Thing>,
-    camera: PerspectiveCamera,
-    part: string,
-    dx: number
-  ) => {
-    const mesh = meshAt(map, layer, part, dx)
-    if (!mesh) throw new Error(`No ${part} on the tile ${dx}`)
-    mesh.material.onBeforeRender(
-      undefined as never,
-      undefined as never,
-      camera,
-      mesh.geometry,
-      mesh,
-      undefined as never
-    )
-    return mesh.material.opacity
-  }
-
-  it('fades a part with the distance from the camera, in meters', async () => {
-    const { map, layer } = await setup(things, {
-      build: drapeSquares(0.2),
-      fade: () => ({ from: 500, to: 2000, opacity: 0.2 })
-    })
-
-    // the per-frame hook runs for the fade alone
-    expect(layer.group.children[0]).toBeInstanceOf(LOD)
-    expect(meshAt(map, layer, 'surface', 0)?.material.transparent).toBe(true)
-
-    const near = look(map, layer, 0)
-    expect(opacityAt(map, layer, near, 'surface', 0)).toBe(1)
-    // a tile away: in the fade
-    const west = opacityAt(map, layer, near, 'surface', -1)
-    expect(west).toBeGreaterThan(0.2)
-    expect(west).toBeLessThan(1)
-    // beyond `to`: the fade's opacity
-    expect(
-      opacityAt(map, layer, look(map, layer, 0, 2500), 'surface', 0)
-    ).toBeCloseTo(0.2)
-  })
-
-  it('gives each part its own fade', async () => {
-    const { map, layer } = await setup(things, {
-      build(ctx) {
-        drapeSquares(0.2)(ctx)
-        const [x, y] = ctx.toLocal(lonLat(0.5, 0.5))
-        const z = ctx.groundAt(x, y) + 10
-        ctx.face(
-          'lid',
-          [x - 1, y - 1, z, x + 1, y - 1, z, x + 1, y + 1, z, x - 1, y + 1, z],
-          { color: new Color(0xffffff) }
-        )
-      },
-      fade: (part) =>
-        part === 'lid' ? { from: 100, to: 200, opacity: 0.5 } : undefined
-    })
-
-    const surface = meshAt(map, layer, 'surface', 0)
-    const lid = meshAt(map, layer, 'lid', 0)
-    expect(surface?.material.transparent).toBe(false)
-    expect(lid?.material.transparent).toBe(true)
-
-    // beyond `to`: the lid's opacity, the surface its own
-    const camera = look(map, layer, 0, 1000)
-    if (!lid) throw new Error('No lid')
-    lid.material.onBeforeRender(
-      undefined as never,
-      undefined as never,
-      camera,
-      lid.geometry,
-      lid,
-      undefined as never
-    )
-    expect(lid.material.opacity).toBe(0.5)
-  })
-
-  it('never fades the materials you pass', async () => {
-    const custom = new MeshBasicMaterial()
-    await setup(things, {
-      material: custom,
-      build: drapeSquares(0.2),
-      fade: () => ({ from: 100, to: 200, opacity: 0 })
-    })
-
-    expect(custom.transparent).toBe(false)
-  })
-
-  it('fades the outlines of copies in wireframe', async () => {
-    const geometry = new BufferGeometry()
-    geometry.setAttribute(
-      'position',
-      new Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)
-    )
-    const { map, layer } = await setup(
-      things,
-      {
-        build(ctx) {
-          for (const thing of ctx.allFeatures) {
-            const [x, y] = ctx.toLocal(lonLat(thing.fx, thing.fy))
-            ctx.feature(thing, () => {
-              ctx
-                .instances('trunks', geometry)
-                .add(new Matrix4().makeTranslation(x, y, ctx.groundAt(x, y)))
-            })
-          }
-        },
-        fade: () => ({ from: 100, to: 200, opacity: 0 })
-      },
-      { wireframe: true }
-    )
-
-    const outline = layer.group.children.find(
-      (object) =>
-        object.name === `things trunks ${tileAt(map, 0).key()} outline`
-    ) as InstancedMesh | undefined
-    if (!outline) throw new Error('No outline of the trunks')
-    const material = outline.material as MeshBasicMaterial
-    expect(material.transparent).toBe(true)
-
-    // gone beyond `to`
-    const camera = look(map, layer, 0, 500)
-    material.onBeforeRender(
-      undefined as never,
-      undefined as never,
-      camera,
-      outline.geometry,
-      outline,
-      undefined as never
-    )
-    expect(material.opacity).toBe(0)
   })
 })
 
