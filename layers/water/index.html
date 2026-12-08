@@ -310,11 +310,6 @@
 <td data-label="Default">—</td>
 <td data-label="Description">Meters from the camera beyond which a tile’s water is hidden, or <code dir="auto">(part) =&gt; meters | undefined</code></td>
 </tr>
-<tr>
-<td data-label="Option"><code dir="auto">fade</code></td>
-<td data-label="Default">—</td>
-<td data-label="Description">Meters from the camera over which the water’s materials fade, <code dir="auto">(part) =&gt; { from, to, opacity } | undefined</code></td>
-</tr>
 </tbody>
 </table>
 <p>A <code dir="auto">WaterFeature</code> is <code dir="auto">{ id?, geometry, kind?, width?, properties }</code> with a GeoJSON <code dir="auto">Polygon</code> / <code dir="auto">MultiPolygon</code> (areas, holes are islands) or <code dir="auto">LineString</code> / <code dir="auto">MultiLineString</code> (waterways). Parts: <code dir="auto">water</code>, <code dir="auto">lines</code>. <code dir="auto">width(feature)</code> gives a waterway’s meters across. The members every layer has are in the <a href="/three-map-terrain/api/layers/">reference</a>.</p>

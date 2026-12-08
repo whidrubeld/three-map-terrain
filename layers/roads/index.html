@@ -323,11 +323,6 @@
 <td data-label="Default">—</td>
 <td data-label="Description">Meters from the camera beyond which a tile’s roads are hidden, or <code dir="auto">(part) =&gt; meters | undefined</code></td>
 </tr>
-<tr>
-<td data-label="Option"><code dir="auto">fade</code></td>
-<td data-label="Default">—</td>
-<td data-label="Description">Meters from the camera over which the roads’ materials fade, <code dir="auto">(part) =&gt; { from, to, opacity } | undefined</code></td>
-</tr>
 </tbody>
 </table>
 <p>A <code dir="auto">RoadFeature</code> is <code dir="auto">{ id?, geometry, kind, width?, link?, bridge?, tunnel?, layer?, properties }</code> with a GeoJSON <code dir="auto">LineString</code> or <code dir="auto">MultiLineString</code> in <code dir="auto">[lon, lat]</code>. Parts: <code dir="auto">surface</code>, <code dir="auto">rails</code>, <code dir="auto">deck</code>, <code dir="auto">structure</code>, <code dir="auto">lines</code>. <code dir="auto">width(feature)</code> gives a road’s meters across. The members every layer has are in the <a href="/three-map-terrain/api/layers/">reference</a>.</p>

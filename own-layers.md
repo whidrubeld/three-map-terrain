@@ -169,7 +169,52 @@ new Buildings({
 
 Subclass `FeatureLayer` for a reusable layer: override `draw(ctx, features)` (and `select()` to decide which tile draws a feature crossing tiles, `partColor()` / `createMaterial()` for its look — colors in the materials, so that a new look only changes them — `sourceLoaded()` / `prepare()` for what spans tiles — `Roads` joins its bridges there — and `canDraw(tile)` to wait for other layers, as `Vegetation` waits for `avoid`). `FeatureLayer` is new in 3.0: its API may still grow.
 
-A part’s materials may fade with the distance from the camera: the option `fade: (part) => { from, to, opacity } | undefined`, in meters — the material’s own opacity up to `from`, `opacity` from `to` on, fading smoothly between. The fade follows the camera every frame, measured to the nearest point of the object drawn, and is applied to the look’s materials — faces, lines, and the wireframe outlines of copies — never to materials you pass. E.g. the edges of buildings dim into the distance, or the outlines of trees in wireframe.
+## Customizing materials and objects
+
+Two hooks open the layer’s own drawing without replacing it. `onMaterial(material, part, kind)` gets every material the layer makes — the look’s faces and lines, the outlines of copies — right after it is created (and again for a new look): put shaders, uniforms and effects into it in place. Materials you pass are yours and never get it. `onDrawn(tile, drawing)` runs after a tile is drawn again, with `drawing.parts` (every object and the part it was built in — `undefined` for objects of `ctx.add()`), `drawing.materials` by `kind:part`, and `drawing.features`: give an object an `onBeforeRender` of its own, a `LOD`, or a reaction to a click.
+
+A fade into the distance is a shader effect — it belongs to this hook, not to the library. Per pixel, so that the houses of one tile fade with the distance instead of the whole tile at once:
+
+```ts
+import { Vector4 } from 'three'
+import { Utils } from 'three-map-terrain'
+
+// map: your Map; meters per world unit
+const metersPerUnit =
+  Utils.tileWidth(map.geoLocation.lat, map.options.zoom) / map.options.tileSize
+
+const layer = new Buildings({
+  source: { api: 'openfreemap' },
+  onMaterial(material) {
+    material.transparent = true
+    // WebGL: three calls this when it compiles the program
+    material.onBeforeCompile = (shader) => {
+      // from, to (meters), the opacity at `to`, meters per world unit
+      shader.uniforms.fade = { value: new Vector4(600, 2200, 0, metersPerUnit) }
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          'void main() {',
+          'uniform vec4 fade;\nvarying float vMeters;\nvoid main() {'
+        )
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\n  vMeters = length( mvPosition.xyz ) * fade.w;'
+        )
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          'void main() {',
+          'uniform vec4 fade;\nvarying float vMeters;\nvoid main() {'
+        )
+        .replace(
+          'vec4 diffuseColor = vec4( diffuse, opacity );',
+          'vec4 diffuseColor = vec4( diffuse, mix( opacity, fade.z, smoothstep( fade.x, fade.y, vMeters ) ) );'
+        )
+    }
+  }
+})
+```
+
+`onBeforeCompile` is WebGL only: on `WebGPURenderer` set `material.opacityNode` (TSL) instead — see [Materials](/three-map-terrain/materials/). For real culling use `maxDistance` (objects then stop being drawn, unlike a fade), and `fog` for an atmospheric falloff that works on both renderers.
 
 ## `MapLayer`
 

@@ -27,6 +27,5 @@ const roads = map.addLayer(new Roads({ source: { api: 'openfreemap' } }))
 | `highlightColor` | `#ffb020` | The color of `highlight()`                                                                                                                     |
 | `minZoom`        | `12`      | Terrain tiles below this zoom get no roads                                                                                                     |
 | `maxDistance`    | —         | Meters from the camera beyond which a tile’s roads are hidden, or `(part) => meters \| undefined`                                              |
-| `fade`           | —         | Meters from the camera over which the roads’ materials fade, `(part) => { from, to, opacity } \| undefined`                                    |
 
 A `RoadFeature` is `{ id?, geometry, kind, width?, link?, bridge?, tunnel?, layer?, properties }` with a GeoJSON `LineString` or `MultiLineString` in `[lon, lat]`. Parts: `surface`, `rails`, `deck`, `structure`, `lines`. `width(feature)` gives a road’s meters across. The members every layer has are in the [reference](/three-map-terrain/api/layers/).

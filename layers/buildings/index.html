@@ -328,11 +328,6 @@
 <td data-label="Default">—</td>
 <td data-label="Description">Meters from the camera beyond which a tile’s buildings are hidden, or <code dir="auto">(part) =&gt; meters | undefined</code>; see <a href="/three-map-terrain/performance/">Performance</a></td>
 </tr>
-<tr>
-<td data-label="Option"><code dir="auto">fade</code></td>
-<td data-label="Default">—</td>
-<td data-label="Description">Meters from the camera over which the buildings’ materials fade, <code dir="auto">(part) =&gt; { from, to, opacity } | undefined</code> — e.g. their <code dir="auto">edges</code> into the distance</td>
-</tr>
 </tbody>
 </table>
 <p>A <code dir="auto">BuildingFeature</code> is <code dir="auto">{ id?, geometry, height?, minHeight?, color?, properties }</code> with a GeoJSON <code dir="auto">Polygon</code> or <code dir="auto">MultiPolygon</code> in <code dir="auto">[lon, lat]</code>. Parts: <code dir="auto">walls</code>, <code dir="auto">roofs</code>, <code dir="auto">floors</code>, <code dir="auto">edges</code>. The members every layer has are in the <a href="/three-map-terrain/api/layers/">reference</a>.</p>

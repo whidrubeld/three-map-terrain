@@ -281,10 +281,14 @@ lights, wireframe, fillOpacity, fog }` on the map; a layer's `material`
   meters. Materials you pass are never disposed by the layer. A material
   lying on the terrain needs `polygonOffset: true, polygonOffsetFactor: -1,
 polygonOffsetUnits: -4`.
-- A layer's `fade(part)`: `{ from, to, opacity }` in meters fades the look's
-  materials (faces, lines, the wireframe outlines of copies) with the
-  distance from the camera, per object every frame — never materials you
-  pass.
+- A layer's `onMaterial(material, part, kind)`: customize every look
+  material it makes in place — shaders (`onBeforeCompile` on WebGL,
+  `opacityNode`/TSL on WebGPU), uniforms, effects. Materials you pass are
+  never passed to it. A per-pixel distance fade is such an effect.
+- A layer's `onDrawn(tile, { parts, materials, features })`: after a tile is
+  drawn, for per-object hooks (`onBeforeRender`), LODs, animations,
+  reactions to a pick. For culling use `maxDistance` instead of a fade —
+  hidden objects stop being drawn.
 - At runtime: `map.setSource(…)`, `map.setMaterial({ … })`,
   `layer.setMaterial(…)` — geometry is kept.
 

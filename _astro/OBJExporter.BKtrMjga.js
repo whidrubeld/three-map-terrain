@@ -1,4 +1,4 @@
-import{$ as e,D as t,Q as n,W as r,o as i,s as a}from"./Demo.astro_astro_type_script_index_0_lang.CynXHRak.js";var o=class{parse(o){let s=``,c=0,l=0,u=0,d=new e,f=new i,p=new e,m=new n,h=[];function g(e){let n=0,r=0,i=0,a=e.geometry,o=new t,f=a.getAttribute(`position`),g=a.getAttribute(`normal`),_=a.getAttribute(`uv`),v=a.getIndex();if(s+=`o `+e.name+`
+import{$ as e,D as t,Q as n,W as r,o as i,s as a}from"./Demo.astro_astro_type_script_index_0_lang.0xBKD2bJ.js";var o=class{parse(o){let s=``,c=0,l=0,u=0,d=new e,f=new i,p=new e,m=new n,h=[];function g(e){let n=0,r=0,i=0,a=e.geometry,o=new t,f=a.getAttribute(`position`),g=a.getAttribute(`normal`),_=a.getAttribute(`uv`),v=a.getIndex();if(s+=`o `+e.name+`
 `,e.material&&e.material.name&&(s+=`usemtl `+e.material.name+`
 `),f!==void 0)for(let t=0,r=f.count;t<r;t++,n++)d.fromBufferAttribute(f,t),d.applyMatrix4(e.matrixWorld),s+=`v `+d.x+` `+d.y+` `+d.z+`
 `;if(_!==void 0)for(let e=0,t=_.count;e<t;e++,i++)m.fromBufferAttribute(_,e),s+=`vt `+m.x+` `+m.y+`
