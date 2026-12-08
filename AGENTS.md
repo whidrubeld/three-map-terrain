@@ -337,14 +337,18 @@ depends on the published package. After a release, bump it there.
     `visible` (outlines follow). A tile drawn again takes the last distance
     at once. Hidden objects are drawn, exported, never picked; objects of
     `ctx.add()` are left alone.
-  - `fade` (per part, meters): the look's materials — faces, lines, the
-    wireframe outlines of copies — get `transparent: true` and an
-    `onBeforeRender` that sets their opacity every frame, from the
-    material's own to the fade's `opacity` between `from` and `to` meters
-    (smoothstep), measured to the nearest point of the object's box (made
-    once, per object); the same `BeforeRender` caches the camera and the
-    scales. Materials the user passes are never faded. No shaders: works on
-    WebGPU.
+  - `onMaterial` (option): every material the look makes — faces, lines,
+    the outlines of copies — is passed to it right after creation, to
+    customize in place (shaders, uniforms, effects), and again for a new
+    look. Materials the user passes are never passed to it. The library
+    itself has no shaders; a distance fade, a dissolve or an animated
+    effect is the user's `onMaterial` (WebGL `onBeforeCompile`, WebGPU
+    `opacityNode`/TSL) — see the docs' own-layers page for the fade recipe.
+  - `onDrawn` (option): after a tile is drawn (again), it gets the tile and
+    a `TileDrawing`: every object by part (`undefined` for `ctx.add()`),
+    the materials by `kind:part`, and the features — for per-object
+    `onBeforeRender` hooks, LODs, animations, reactions to a pick. Errors
+    are caught like those of `onTileDrawn`.
 - **Draping** (`drape.ts`, `TileContext.drapeConvex`): a convex polygon in
   grid coordinates (`col`, `row`: cells 1 × 1, rows south) is cut into
   bands, cells and the two triangles of each cell (diagonal

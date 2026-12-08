@@ -21,7 +21,6 @@ import {
   FeatureLayer,
   type GroundCover,
   type LayerDistance,
-  type LayerFade,
   type LayerMaterial
 } from '../feature-layer'
 import type { Rect, TileContext } from '../tile-context'
@@ -101,12 +100,6 @@ export interface VegetationOptions {
    * first (crowns hide them from afar). See `FeatureLayer.maxDistance`.
    */
   maxDistance?: LayerDistance
-  /**
-   * Fades the plants' materials with the distance from the camera, in
-   * meters — or per part: `(part) => ({ from, to, opacity })`. See
-   * `FeatureLayer.fade`.
-   */
-  fade?: LayerFade
   /** Terrain tiles below this zoom get no plants. */
   minZoom: number
 }
@@ -331,7 +324,6 @@ export class Vegetation extends FeatureLayer<VegetationFeature> {
       highlightColor: options.highlightColor,
       minZoom: options.minZoom,
       maxDistance: options.maxDistance,
-      fade: options.fade,
       name: 'vegetation'
     })
     this.options = options

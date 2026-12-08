@@ -16,7 +16,6 @@ import {
   type FeatureHit,
   FeatureLayer,
   type LayerDistance,
-  type LayerFade,
   type LayerMaterial,
   type Look
 } from '../feature-layer'
@@ -69,12 +68,6 @@ export interface BuildingsOptions {
    * See `FeatureLayer.maxDistance`.
    */
   maxDistance?: LayerDistance
-  /**
-   * Fades the buildings' materials with the distance from the camera, in
-   * meters — or per part: `(part) => ({ from, to, opacity })`. See
-   * `FeatureLayer.fade`.
-   */
-  fade?: LayerFade
   /** Terrain tiles below this zoom get no buildings. */
   minZoom: number
 }
@@ -168,7 +161,6 @@ export class Buildings extends FeatureLayer<BuildingFeature> {
       highlightColor: options.highlightColor,
       minZoom: options.minZoom,
       maxDistance: options.maxDistance,
-      fade: options.fade,
       name: 'buildings'
     })
     this.options = options
